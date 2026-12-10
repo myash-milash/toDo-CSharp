@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ToDo Web</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; }
+        .hidden { display: none; }
+        .row { border-bottom: 1px solid #ccc; padding: 8px 0; display: flex; justify-content: space-between; }
+        input { padding: 6px; margin: 4px 0; }
+        button { padding: 6px 10px; cursor: pointer; }
+        .err { color: red; }
+    </style>
+</head>
+<body>
+
+    <div id="loginDiv">
+        <h2>Вход</h2>
+        <input id="lIn" placeholder="Логин"><br>
+        <input id="pIn" type="password" placeholder="Пароль"><br>
+        <button onclick="login()">Войти</button>
+        <p id="err" class="err"></p>
+    </div>
+
+    <div id="userDiv" class="hidden">
+        <h2>Мои задачи <button onclick="location.reload()">Выйти</button></h2>
+        <input id="tIn" placeholder="Заголовок">
+        <input id="dIn" placeholder="Описание">
+        <button onclick="saveTask()" id="saveBtn">Добавить</button>
+        <div id="tasks"></div>
+    </div>
+
+    
+    <div id="adminDiv" class="hidden">
+        <h2>Админка <button onclick="location.reload()">Выйти</button></h2>
+        <input id="newL" placeholder="Логин">
+        <input id="newP" placeholder="Пароль">
+        <label><input type="checkbox" id="newA"> Админ</label>
+        <button onclick="addUser()">Создать</button>
+        <div id="users"></div>
+    </div>
+
+    <script>
+        const API = "http://localhost:8080";
+        let uid = 0;
+        let tasksCache = [];
+        let editId = 0;
+
+        async function login() {
+            const res = await fetch(API + "/api/login", {
+                method: "POST",
+                body: JSON.stringify({ login: lIn.value, password: pIn.value })
+            });
+            const data = await res.json();
+            if (!res.ok) { err.innerText = data.error; return; }
+
+            uid = data.userId;
+            loginDiv.classList.add("hidden");
+            if (data.isAdmin) {
+                adminDiv.classList.remove("hidden");
+                loadUsers();
+            } else {
+                userDiv.classList.remove("hidden");
+                loadTasks();
+            }
+        }
+
+        async function loadTasks() {
+            const res = await fetch(API + "/api/tasks?uid=" + uid);
+            tasksCache = await res.json();
+            tasks.innerHTML = tasksCache.map(t => `
+                <div class="row">
+                    <div>
+                        <input type="checkbox" ${t.isDone ? "checked" : ""} onchange="toggle(${t.id}, this.checked)">
+                        <b>${t.title}</b> (${t.statusText}) — ${t.description}
+                    </div>
+                    <div>
+                        <button onclick="edit(${t.id})">Изм</button>
+                        <button onclick="delTask(${t.id})">Х</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function saveTask() {
+            const url = editId ? "/api/tasks/update" : "/api/tasks/add";
+            const old = tasksCache.find(x => x.id === editId);
+            await fetch(API + url, {
+                method: "POST",
+                body: JSON.stringify({
+                    id: editId,
+                    userId: uid,
+                    title: tIn.value,
+                    description: dIn.value,
+                    status: old ? old.isDone : false
+                })
+            });
+            editId = 0;
+            tIn.value = "";
+            dIn.value = "";
+            saveBtn.innerText = "Добавить";
+            loadTasks();
+        }
+
+        function edit(id) {
+            const t = tasksCache.find(x => x.id === id);
+            editId = id;
+            tIn.value = t.title;
+            dIn.value = t.description;
+            saveBtn.innerText = "Сохранить";
+        }
+
+        async function toggle(id, status) {
+            const t = tasksCache.find(x => x.id === id);
+            await fetch(API + "/api/tasks/update", {
+                method: "POST",
+                body: JSON.stringify({ id, title: t.title, description: t.description, status })
+            });
+            loadTasks();
+        }
+
+        async function delTask(id) {
+            await fetch(API + "/api/tasks/delete?id=" + id, { method: "POST" });
+            loadTasks();
+        }
+
+        // --- АДМИНКА ---
+        async function loadUsers() {
+            const res = await fetch(API + "/api/users");
+            const list = await res.json();
+            users.innerHTML = list.map(u => `
+                <div class="row">
+                    <span><b>${u.login}</b> ${u.isAdmin ? "[Админ]" : ""}</span>
+                    ${u.id !== uid ? `<button onclick="delUser(${u.id})">Удалить</button>` : ""}
+                </div>
+            `).join("");
+        }
+
+        async function addUser() {
+    const res = await fetch(API + "/api/users/add", {
+        method: "POST",
+        body: JSON.stringify({ login: newL.value, password: newP.value, isAdmin: newA.checked })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || "Ошибка создания пользователя"); return; }
+    newL.value = "";
+    newP.value = "";
+    newA.checked = false;
+    loadUsers();
+}
+        async function delUser(id) {
+            await fetch(API + "/api/users/delete?id=" + id, { method: "POST" });
+            loadUsers();
+        }
+    </script>
+</body>
+</html>
