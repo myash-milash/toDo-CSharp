@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "toDoDesktop", "toDoDesktop\toDoDesktop.csproj", "{55BC00CF-7B1E-4037-AEB0-D2F65B440118}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp", "ConsoleApp\ConsoleApp.csproj", "{10616EBE-1258-45B1-AF9C-1709DA6EB1CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{55BC00CF-7B1E-4037-AEB0-D2F65B440118}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55BC00CF-7B1E-4037-AEB0-D2F65B440118}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55BC00CF-7B1E-4037-AEB0-D2F65B440118}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55BC00CF-7B1E-4037-AEB0-D2F65B440118}.Release|Any CPU.Build.0 = Release|Any CPU
+		{10616EBE-1258-45B1-AF9C-1709DA6EB1CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{10616EBE-1258-45B1-AF9C-1709DA6EB1CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{10616EBE-1258-45B1-AF9C-1709DA6EB1CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{10616EBE-1258-45B1-AF9C-1709DA6EB1CC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {68A781DB-2842-4C98-A117-3C6C876B6A42}
+	EndGlobalSection
+EndGlobal
